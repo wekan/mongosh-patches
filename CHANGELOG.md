@@ -28,6 +28,16 @@ newest node-patches release.
 # Upcoming mongosh-patches release
 
 <details>
+<summary><a href="https://github.com/wekan/mongosh-patches/commit/0589582351fb04d3b3bd51665c24acfa0571ea49">Keep the patched mongosh CLI manifest valid JSON</a>. Thanks to xet7.</summary>
+
+Remove the full native machine-ID entry from the CLI build
+configuration. The exact upstream revision `cf96b853d3ec` built locally
+with Node.js 26 and npm 12.0.2, passed the bundled telemetry runtime
+check, and reported version `2.14.4-main.cf96b853d3ec`.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/mongosh-patches/commit/b4d60bccb9144cfeb6791bec4e77a74a5a33c006">Refresh telemetry removal for upstream mongosh cf96b853d3ec</a>. Thanks to xet7.</summary>
 
 The release source patch now applies to upstream cf96b853d3ec. The
