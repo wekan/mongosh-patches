@@ -19,9 +19,8 @@ async function withSource(run) {
   try {
     cpSync(fixture, cwd, { recursive: true });
     cpSync(join(root, 'tests/fixtures/upstream-87266a2d7ed9/packages'), join(cwd, 'packages'), { recursive: true });
-    // Newest upstream manifest, lockfile and cli-repl.ts (80e71bc: the
-    // @mongosh/* version bumps; cli-repl.ts with 88b5999's SIGINT fix).
-    cpSync(join(root, 'tests/fixtures/upstream-5f74d57f1797'), cwd, { recursive: true });
+    // Overlay the files changed in the source revision of the failed release.
+    cpSync(join(root, 'tests/fixtures/upstream-cf96b853d3ec'), cwd, { recursive: true });
     writeFileSync(join(cwd, 'package-lock.json'), gunzipSync(readFileSync(join(cwd, 'package-lock.json.gz'))));
     // Isolate git apply from any enclosing repository's prefix or ignore rules.
     assert.equal(spawnSync('git', ['init', '-q', cwd]).status, 0);
