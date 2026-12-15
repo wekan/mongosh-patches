@@ -27,6 +27,16 @@ newest node-patches release.
 
 # Upcoming mongosh-patches release
 
+<details>
+<summary><a href="https://github.com/wekan/mongosh-patches/commit/b4d60bccb9144cfeb6791bec4e77a74a5a33c006">Refresh telemetry removal for upstream mongosh cf96b853d3ec</a>. Thanks to xet7.</summary>
+
+The release source patch now applies to upstream cf96b853d3ec. The
+refreshed patch removes the CLI's direct native machine-ID dependency
+and leaves device identification disabled. The exact upstream source
+passed patch checksum verification and the source audit.
+
+</details>
+
 **In short:** the telemetry removal applies to upstream **5f74d57** again,
 after upstream's move to the scoped macos-export-certificate-and-key package
 in **d9a50bf** and its cli-repl 2.14.3 release each moved the manifest and
