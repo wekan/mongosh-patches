@@ -40,6 +40,9 @@ test('verified telemetry patch applies to the exact source from the failed build
   await withSource(cwd => {
     const result = apply(cwd);
     assert.equal(result.status, 0, result.stderr);
+    const manifest = JSON.parse(readFileSync(join(cwd, 'packages/cli-repl/package.json'), 'utf8'));
+    assert.doesNotMatch(JSON.stringify(manifest), /@mongodb-js\/(?:native-machine-id|device-id|get-os-info)/);
+    JSON.parse(readFileSync(join(cwd, 'package-lock.json'), 'utf8'));
     const analytics = source(cwd, 'setup-analytics.ts');
     // Execute the patched function with a stand-in for the upstream no-op sink.
     // Throwing parameter getters ensure no endpoint, fetch, or device ID is read.

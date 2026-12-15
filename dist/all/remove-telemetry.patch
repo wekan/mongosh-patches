@@ -78,18 +78,19 @@ index aa141af..6a4a416 100644
          "glibc-version": "^1.0.1",
          "mongodb-crypt-library-version": "^2.0.1",
 diff --git a/packages/cli-repl/package.json b/packages/cli-repl/package.json
-index fbc832e..204c6ab 100644
+index fbc832e..a752dbb 100644
 --- a/packages/cli-repl/package.json
 +++ b/packages/cli-repl/package.json
-@@ -58,7 +58,6 @@
+@@ -57,20 +57,12 @@
+       ],
        "glibc-version": [
          "linux"
-       ],
+-      ],
 -      "@mongodb-js/native-machine-id": [
-         "linux",
-         "darwin",
-         "win32"
-@@ -66,11 +65,8 @@
+-        "linux",
+-        "darwin",
+-        "win32"
+       ]
      }
    },
    "dependencies": {
@@ -101,7 +102,7 @@ index fbc832e..204c6ab 100644
      "@mongosh/arg-parser": "^5.6.5",
      "@mongosh/autocomplete": "^5.9.14",
      "@mongosh/editor": "^5.9.14",
-@@ -125,7 +121,6 @@
+@@ -125,7 +117,6 @@
    },
    "optionalDependencies": {
      "@mongodb-js/macos-export-certificate-and-key": "^2.0.1",
