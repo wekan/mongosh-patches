@@ -25,7 +25,7 @@ newest node-patches release.
 
 </details>
 
-# Upcoming mongosh-patches release
+# main-b2ae6251aeeb 2026-12-21 mongosh-patches release
 
 **In short:** the telemetry removal now applies to upstream **b2ae625**, whose
 new **Atlas API** workspace and dependency changes shifted the patch context.
