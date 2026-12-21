@@ -94,3 +94,9 @@ known telemetry/security hashes, or new URL literals stop source checks;
 existing bundle signatures and runtime network checks remain enforced.
 No AI approval or comprehensive source review is required. See
 [release checks](../../releases/README-release.md) for allowlist configuration.
+
+Upstream commit `b2ae6251aeeb` adds `@mongosh/atlas-api`. Its package metadata
+links and generated OpenAPI input comment are non-runtime references. The
+client's `https://cloud.mongodb.com` default is an Atlas Admin API endpoint
+used by explicit service-account API calls; it is not a background reporter.
+These exact URLs are recorded in `releases/upstream-risk-baseline.json`.

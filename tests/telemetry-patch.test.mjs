@@ -14,6 +14,7 @@ import { gunzipSync } from 'node:zlib';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const patch = join(root, 'dist/all/remove-telemetry.patch');
 const fixture = join(root, 'tests/fixtures/upstream-1270eeb5425c');
+const failedBuildFixture = join(root, 'tests/fixtures/upstream-b2ae6251aeeb');
 async function withSource(run) {
   const cwd = mkdtempSync(join(tmpdir(), 'mongosh-patch-'));
   try {
@@ -21,7 +22,14 @@ async function withSource(run) {
     cpSync(join(root, 'tests/fixtures/upstream-87266a2d7ed9/packages'), join(cwd, 'packages'), { recursive: true });
     // Overlay the files changed in the source revision of the failed release.
     cpSync(join(root, 'tests/fixtures/upstream-cf96b853d3ec'), cwd, { recursive: true });
-    writeFileSync(join(cwd, 'package-lock.json'), gunzipSync(readFileSync(join(cwd, 'package-lock.json.gz'))));
+    cpSync(
+      join(failedBuildFixture, 'packages/cli-repl/package.json'),
+      join(cwd, 'packages/cli-repl/package.json')
+    );
+    writeFileSync(
+      join(cwd, 'package-lock.json'),
+      gunzipSync(readFileSync(join(failedBuildFixture, 'package-lock.json.gz')))
+    );
     // Isolate git apply from any enclosing repository's prefix or ignore rules.
     assert.equal(spawnSync('git', ['init', '-q', cwd]).status, 0);
     return await run(cwd);
@@ -34,7 +42,7 @@ function source(cwd, name) {
   return readFileSync(join(cwd, 'packages/cli-repl/src', name), 'utf8');
 }
 
-test('verified telemetry patch applies to the exact source from the failed build', async () => {
+test('verified telemetry patch applies to the failed build manifest and lockfile', async () => {
   const expected = readFileSync(patch.replace('.patch', '.sha256sum'), 'utf8').split(/\s/)[0];
   assert.equal(createHash('sha256').update(readFileSync(patch)).digest('hex'), expected);
   await withSource(cwd => {
@@ -42,7 +50,11 @@ test('verified telemetry patch applies to the exact source from the failed build
     assert.equal(result.status, 0, result.stderr);
     const manifest = JSON.parse(readFileSync(join(cwd, 'packages/cli-repl/package.json'), 'utf8'));
     assert.doesNotMatch(JSON.stringify(manifest), /@mongodb-js\/(?:native-machine-id|device-id|get-os-info)/);
-    JSON.parse(readFileSync(join(cwd, 'package-lock.json'), 'utf8'));
+    const lock = JSON.parse(readFileSync(join(cwd, 'package-lock.json'), 'utf8'));
+    assert.equal(
+      lock.packages['packages/cli-repl'].dependencies['@mongosh/atlas-api'],
+      manifest.dependencies['@mongosh/atlas-api']
+    );
     const analytics = source(cwd, 'setup-analytics.ts');
     // Execute the patched function with a stand-in for the upstream no-op sink.
     // Throwing parameter getters ensure no endpoint, fetch, or device ID is read.

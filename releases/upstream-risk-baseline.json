@@ -4495,6 +4495,32 @@
       ],
       "keywords": {},
       "reason": "Known non-reporting reference URLs in source comments (the Node.js REPL code it is derived from, and the ECMAScript line terminators); upstream inlined the is-recoverable-error package; verified at upstream commit 88b5999946ff273ee82fb0d2c17225b6480b5029."
+    },
+    "packages/atlas-api/package.json": {
+      "sha256": "03320c11ba1db0d7cc768b07820ef38dde6941504459f0ba09560ec4a719f2fa",
+      "urls": [
+        "https://github.com/mongodb-js/mongosh/tree/main/packages/atlas-api#readme",
+        "https://github.com/mongodb-js/mongosh.git",
+        "https://github.com/mongodb-js/mongosh/issues"
+      ],
+      "keywords": {},
+      "reason": "Package homepage, repository and issue-tracker metadata for the Atlas API workspace; not runtime requests, verified at upstream commit b2ae6251aeeb89787be8ac46be545f094569dbad."
+    },
+    "packages/atlas-api/src/atlas-api-operations.ts": {
+      "sha256": "f6460b073072ec74881a593486b105181332cd4e5d6bdafffd57f8daf608e36e",
+      "urls": [
+        "https://raw.githubusercontent.com/mongodb/openapi/main/openapi/v2.json"
+      ],
+      "keywords": {},
+      "reason": "Generated-source comment identifying the OpenAPI input used at generation time; no runtime fetch, verified at upstream commit b2ae6251aeeb89787be8ac46be545f094569dbad."
+    },
+    "packages/atlas-api/src/atlas-api.ts": {
+      "sha256": "b3f74a45486f3ac85645de7a9a4af57a658c300351ae055f8b640657c223b2ee",
+      "urls": [
+        "https://cloud.mongodb.com"
+      ],
+      "keywords": {},
+      "reason": "Default Atlas Admin API host for the explicit service-account client; requests use caller-provided Atlas credentials, not background telemetry; verified at upstream commit b2ae6251aeeb89787be8ac46be545f094569dbad."
     }
   }
 }
