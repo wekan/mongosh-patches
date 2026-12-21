@@ -27,6 +27,24 @@ newest node-patches release.
 
 # Upcoming mongosh-patches release
 
+**In short:** the telemetry removal now applies to upstream **b2ae625**, whose
+new **Atlas API** workspace and dependency changes shifted the patch context.
+The patch preserves caller-invoked Atlas API support while excluding
+background telemetry.
+
+<details>
+<summary><a href="https://github.com/wekan/mongosh-patches/commit/f08cdba81869465f645ff2f59a664a6df3a6e471">Refresh telemetry removal for upstream mongosh b2ae6251aeeb</a>. Thanks to xet7.</summary>
+
+Upstream b2ae6251aeeb added the `@mongosh/atlas-api` workspace and changed
+dependency context in `package-lock.json`, so the prior telemetry patch stopped
+applying. The refreshed patch removes only telemetry dependencies and preserves
+`@mongosh/atlas-api`. The regression fixture captures the exact failed-build
+CLI manifest and lockfile. Source URL review records the Atlas Admin API host
+as an explicit service-account endpoint, not a background reporter. The
+exact-source bundle build, bundle telemetry audit and runtime smoke test passed.
+
+</details>
+
 <details>
 <summary><a href="https://github.com/wekan/mongosh-patches/commit/0589582351fb04d3b3bd51665c24acfa0571ea49">Keep the patched mongosh CLI manifest valid JSON</a>. Thanks to xet7.</summary>
 
@@ -46,11 +64,6 @@ and leaves device identification disabled. The exact upstream source
 passed patch checksum verification and the source audit.
 
 </details>
-
-**In short:** the telemetry removal applies to upstream **5f74d57** again,
-after upstream's move to the scoped macos-export-certificate-and-key package
-in **d9a50bf** and its cli-repl 2.14.3 release each moved the manifest and
-lockfile context.
 
 <details>
 <summary><a href="https://github.com/wekan/mongosh-patches/commit/0ed14c183aa572c6d073d6ad6a291f8abadd17b5">Refresh telemetry removal for upstream mongosh 5f74d57f1797</a>. Thanks to xet7.</summary>
