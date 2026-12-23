@@ -25,6 +25,10 @@ newest node-patches release.
 
 </details>
 
+# Upcoming mongosh-patches release
+
+- [Add a Setup menu and `git-pull` and `git-push` commands to both build scripts](https://github.com/wekan/mongosh-patches/commit/8f13b3f760e1f71c65bbf5e587d0f9f1246416d8). Thanks to xet7.
+
 # main-b2ae6251aeeb 2026-12-21 mongosh-patches release
 
 **In short:** the telemetry removal now applies to upstream **b2ae625**, whose
