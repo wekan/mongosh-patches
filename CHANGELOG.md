@@ -27,6 +27,7 @@ newest node-patches release.
 
 # Upcoming mongosh-patches release
 
+- [Group Release All and Release All Missing under menu 6 on Unix and Windows](https://github.com/wekan/mongosh-patches/commit/76cb553a917eebb4702aab9fdf23d223de1fc39f). Thanks to xet7.
 - [Add a Setup menu and `git-pull` and `git-push` commands to both build scripts](https://github.com/wekan/mongosh-patches/commit/8f13b3f760e1f71c65bbf5e587d0f9f1246416d8). Thanks to xet7.
 
 # main-b2ae6251aeeb 2026-12-21 mongosh-patches release
