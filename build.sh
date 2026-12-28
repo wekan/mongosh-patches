@@ -66,6 +66,18 @@ git_action() (
   exit 1
 )
 
+release_menu() {
+  local selection
+  printf '1) Release All\n2) Release All Missing\n0) Cancel\nSelection: '
+  read -r selection || return 1
+  case "$selection" in
+    1) bash "$root/releases/release-all.sh" ;;
+    2) bash "$root/releases/release-all-missing.sh" ;;
+    0) return 0 ;;
+    *) echo 'Invalid selection' >&2; return 2 ;;
+  esac
+}
+
 setup_menu() {
   printf '1) git pull (git-pull)\n2) git push (git-push)\n0) Cancel\nSelection: '
   local selection
@@ -80,22 +92,23 @@ setup_menu() {
 
 case "${1:-menu}" in
   setup) setup_menu ;;
+  releases) release_menu ;;
   git-pull|git-push) git_action "$1" ;;
   release-all|release-all-missing) command="$1"; shift; exec bash "$root/releases/$command.sh" "$@" ;;
   all) build_all ;;
   bundle) build_bundle ;;
   amd64|arm64|armhf|armv6|armv7|i386|ppc64le|s390x|riscv64|loong64|win64|win-arm64|win32|mac-amd64|mac-arm64|freebsd-x64) build_target "$1" ;;
   menu)
-    printf '1) Setup (git pull / git push)\n6) Build bundle\n2) Package current platform\n3) Package all targets\n4) Release All\n5) Release All Missing\nSelection: '
+    printf '1) Setup (git pull / git push)\n2) Package current platform\n3) Package all targets\n4) Build bundle\n6) Releases\n0) Exit\nSelection: '
     read -r choice
     case "$choice" in
       1) setup_menu ;;
-      6) build_bundle ;;
       2) case "$(uname -s)-$(uname -m)" in Linux-x86_64) build_target amd64;; Linux-aarch64) build_target arm64;; Darwin-x86_64) build_target mac-amd64;; Darwin-arm64) build_target mac-arm64;; *) echo 'Unsupported current platform' >&2; exit 2;; esac ;;
       3) build_all ;;
-      4) exec bash "$root/releases/release-all.sh" ;;
-      5) exec bash "$root/releases/release-all-missing.sh" ;;
+      4) build_bundle ;;
+      6) release_menu ;;
+      0) exit 0 ;;
       *) echo 'Unknown selection' >&2; exit 2 ;;
     esac ;;
-  *) echo "Usage: $0 [menu|setup|git-pull|git-push|bundle|all|TARGET]" >&2; exit 2 ;;
+  *) echo "Usage: $0 [menu|setup|git-pull|git-push|releases|release-all|release-all-missing|bundle|all|TARGET]" >&2; exit 2 ;;
 esac
