@@ -21,7 +21,10 @@ case "$target" in
   *) echo "unsupported node-patches target: $target" >&2; exit 2 ;;
 esac
 base="https://github.com/$repo/releases/download/$node_tag"
-tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+mkdir -p .tools/tmp
+export TMPDIR="$PWD/.tools/tmp"
+if ! command -v sha256sum >/dev/null; then sha256sum() { shasum -a 256 "$@"; }; fi
+tmp="$(mktemp -d "$TMPDIR/mongosh.XXXXXX")"; trap 'rm -rf "$tmp"' EXIT
 curl -fL --retry 5 --retry-all-errors -o "$tmp/$node_asset" "$base/$node_asset"
 curl -fL --retry 5 --retry-all-errors -o "$tmp/$checksum_asset" "$base/$checksum_asset"
 (cd "$tmp" && sha256sum -c "$checksum_asset")

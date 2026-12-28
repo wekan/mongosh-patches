@@ -71,3 +71,18 @@ target is built; main-e9818a9250ab carries all sixteen packages.
 The repository build files are MIT licensed. Upstream mongosh and its bundled
 notices retain their own Apache-2.0 and dependency licenses in release packages.
 Maintainer/contributor and never-push rules come from WeKan's root `AGENTS.md`.
+
+## Signing macOS releases
+
+The Mac package jobs sign the included Node runtime with JIT enabled,
+submit the package tree to Apple as a ZIP and rebuild the existing
+`.tgz` download with that signed runtime. The launcher and JavaScript
+remain ordinary files.
+
+Release All and Release All Missing use the following Actions secrets
+on this repository or shared by the organization. Set
+`APPLE_CERTIFICATE_BASE64` to the base64-encoded Developer ID Application
+PKCS#12 export including its private key, `APPLE_CERTIFICATE_PASSWORD` to
+the export password, `APPLE_TEAM_ID` to the signing team, `APPLE_ID` to
+the Apple account and `APPLE_APP_SPECIFIC_PASSWORD` to its app-specific
+password. Release All Missing skips existing complete download pairs.

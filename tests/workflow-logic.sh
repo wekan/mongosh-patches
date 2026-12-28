@@ -5,7 +5,7 @@ fails=0
 ok(){ printf 'ok - %s\n' "$1"; }
 bad(){ printf 'FAIL - %s\n' "$1"; fails=$((fails+1)); }
 
-for script in releases/newest-release.sh releases/prepare-source.sh releases/build-bundle.sh releases/package-target.sh releases/upload-release-assets.sh build.sh; do
+for script in releases/newest-release.sh releases/prepare-source.sh releases/build-bundle.sh releases/package-target.sh releases/sign-mac.sh releases/upload-release-assets.sh build.sh; do
   bash -n "$root/$script" && ok "$script parses" || bad "$script does not parse"
 done
 
@@ -69,6 +69,10 @@ cancel_problems() {
     printf '%s\n' "$ifs" | grep -q 'always()' || echo "$job attach step is skipped when the run is cancelled"
     ids=$(printf '%s' "$ifs" | grep -o "steps\.[a-z-]*\.outcome == 'success'" | sed "s/steps\.\([a-z-]*\)\..*/\1/" || true)
     [ -n "$ids" ] || echo "$job attach step does not require its build step to succeed"
+    if [ "$job" = packages ]; then
+      printf '%s' "$ifs" | grep -q "steps.package.outcome == 'success'" || echo "missing package gate"
+      printf '%s' "$ifs" | grep -qF "(!startsWith(matrix.target, 'mac-') || steps.signed.outcome == 'success')" || echo "missing signing gate"
+    fi
     for id in $ids; do
       printf '%s' "$job_text" | grep -qE "^ +(- )?id: $id$" || echo "$job attach step checks unknown step id $id"
     done
@@ -96,7 +100,8 @@ neg() {
 }
 neg 'attach step without always()' "$all" "s/if: \\$\\{\\{ always\(\) && inputs.publish && steps.package/if: \${{ inputs.publish \&\& steps.package/"
 neg 'missing attach step without always()' "$missing" "s/if: \\$\\{\\{ always\(\) && steps.package/if: \${{ steps.package/"
-neg 'attach step without build outcome' "$all" "s/ && steps.package.outcome == 'success'//"
+neg 'attach step without Apple approval' "$all" "s/steps.signed.outcome == 'success'/true/"
+neg 'attach step without build outcome'  "$all" "s/ && steps.package.outcome == 'success'//"
 neg 'bundle attach without always()' "$all" "s/if: \\$\\{\\{ always\(\) && inputs.publish && steps.build/if: \${{ inputs.publish \&\& steps.build/"
 neg 'build step id removed' "$missing" "s/- id: package/-/"
 neg 'final job with default condition' "$all" "s/^    if: \\$\\{\\{ always\(\) && inputs.publish && needs.bundle/    if: \${{ inputs.publish \&\& needs.bundle/"
@@ -182,6 +187,10 @@ PY
   ok "every job that runs after a cancel is bounded by its own timeout"
 else
   while IFS= read -r l; do bad "$l, so Cancel workflow cannot stop it"; done <<< "$cancel_bad"
+fi
+
+if [ "$(uname -s)" = Darwin ]; then
+  bash "$root/tests/sign-mac.sh" && ok 'only accepted signed packages get their final checksum' || bad 'Mac signing test failed'
 fi
 
 [ "$fails" -eq 0 ] || exit 1

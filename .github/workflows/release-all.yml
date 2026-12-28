@@ -87,7 +87,7 @@ jobs:
   packages:
     needs: bundle
     if: ${{ needs.bundle.outputs.count != '0' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ startsWith(matrix.target, 'mac-') && 'macos-15' || 'ubuntu-latest' }}
     permissions:
       contents: write
     strategy:
@@ -107,6 +107,17 @@ jobs:
           PATCHES_ROOT: _patches
           NODE_PATCHES_VERSION: ${{ needs.bundle.outputs.node-version }}
         run: bash _patches/releases/package-target.sh "${{ matrix.target }}" bundle/mongosh.js
+      - name: Sign Node and notarize the macOS package
+        id: signed
+        if: startsWith(matrix.target, 'mac-')
+        env:
+          TARGET: ${{ matrix.target }}
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: bash _patches/releases/sign-mac.sh "$TARGET"
       - uses: actions/upload-artifact@v7
         with:
           name: mongosh-${{ matrix.target }}
@@ -115,7 +126,7 @@ jobs:
       # Runs even when the workflow is cancelled, so a finished package is
       # never lost; a package that did not build is never attached.
       - name: Attach this target's package and checksum to the release
-        if: ${{ always() && inputs.publish && steps.package.outcome == 'success' }}
+        if: ${{ always() && inputs.publish && steps.package.outcome == 'success' && (!startsWith(matrix.target, 'mac-') || steps.signed.outcome == 'success') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
